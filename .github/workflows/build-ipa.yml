@@ -7,13 +7,17 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Xcode dependencies
+      - name: Install XcodeGen
         run: |
-          sudo xcode-select -s /Applications/Xcode_15.app/Contents/Developer || true
+          brew install xcodegen || true
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
 
       - name: Build archive
         run: |
