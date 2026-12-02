@@ -3,6 +3,7 @@ name: Build IPA
 on:
   push:
     branches: [main]
+    tags: [v*]
   workflow_dispatch:
 
 jobs:
@@ -43,7 +44,6 @@ jobs:
           rm -rf Payload
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
-          # Embed widget extension if xcodebuild didn't do it automatically
           WIDGET_APPEX="build/Build/Products/Release-iphoneos/ScheduleWidget.appex"
           if [ -d "$WIDGET_APPEX" ]; then
             mkdir -p Payload/ScheduleApp.app/PlugIns
