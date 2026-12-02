@@ -19,19 +19,33 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build archive
+      - name: Build app (no signing)
         run: |
-          xcodebuild -scheme ScheduleApp -configuration Release -archivePath build/ScheduleApp.xcarchive archive \
-            CODE_SIGN_IDENTITY="" CODE_SIGNING_ALLOWED=NO
+          xcodebuild build \
+            -scheme ScheduleApp \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build
 
-      - name: Export IPA
+      - name: Package IPA manually
         run: |
-          xcodebuild -exportArchive -archivePath build/ScheduleApp.xcarchive \
-            -exportPath build/ipa \
-            -exportOptionsPlist ExportOptions.plist || true
+          APP_PATH="build/Build/Products/Release-iphoneos/ScheduleApp.app"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          # Embed widget extension if xcodebuild didn't do it automatically
+          WIDGET_APPEX="build/Build/Products/Release-iphoneos/ScheduleWidget.appex"
+          if [ -d "$WIDGET_APPEX" ]; then
+            mkdir -p Payload/ScheduleApp.app/PlugIns
+            cp -r "$WIDGET_APPEX" Payload/ScheduleApp.app/PlugIns/
+          fi
+          zip -r ScheduleApp.ipa Payload
 
       - name: Upload IPA to Release
         uses: softprops/action-gh-release@v1
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: build/ipa/ScheduleApp.ipa
+          files: ScheduleApp.ipa
