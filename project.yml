@@ -19,6 +19,7 @@ targets:
       - path: Sources/ScheduleApp
     dependencies:
       - target: ScheduleWidget
+        embed: true
     settings:
       INFOPLIST_KEY_CFBundleDisplayName: ScheduleApp
       INFOPLIST_KEY_NSAppTransportSecurity:
