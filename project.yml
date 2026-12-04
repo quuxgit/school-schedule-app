@@ -26,9 +26,7 @@ targets:
         NSAllowsArbitraryLoads: true
     info:
       path: Sources/ScheduleApp/Info.plist
-    entitlements:
-      com.apple.security.application-groups:
-        - group.schoolschedule.app
+    entitlements: Sources/ScheduleApp/ScheduleApp.entitlements
 
   ScheduleWidget:
     type: extension
@@ -49,9 +47,7 @@ targets:
           - systemMedium
     info:
       path: Sources/ScheduleWidget/Info.plist
-    entitlements:
-      com.apple.security.application-groups:
-        - group.schoolschedule.app
+    entitlements: Sources/ScheduleWidget/ScheduleWidget.entitlements
 
 configs:
   Debug:
