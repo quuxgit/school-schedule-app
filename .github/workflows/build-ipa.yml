@@ -12,10 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install XcodeGen
+      - name: Install XcodeGen and ldid
         run: |
-          brew install xcodegen || true
+          brew install xcodegen ldid || true
           xcodegen --version
+          ldid -V
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -44,6 +45,7 @@ jobs:
           rm -rf Payload
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
+          # Embed widget extension if xcodebuild didn't do it automatically
           WIDGET_APPEX="build/Build/Products/Release-iphoneos/ScheduleWidget.appex"
           if [ -d "$WIDGET_APPEX" ]; then
             mkdir -p Payload/ScheduleApp.app/PlugIns
