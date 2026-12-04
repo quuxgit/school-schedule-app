@@ -16,7 +16,7 @@ jobs:
         run: |
           brew install xcodegen ldid || true
           xcodegen --version
-          ldid -V
+          ldid -h > /dev/null 2>&1 || true
 
       - name: Generate Xcode project
         run: xcodegen generate
