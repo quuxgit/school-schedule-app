@@ -56,7 +56,7 @@ struct ContentView: View {
         }
       }
       .sheet(isPresented: $showingAdd) {
-        AddEventView(store: store)
+        AddEventView()
       }
     }
   }
