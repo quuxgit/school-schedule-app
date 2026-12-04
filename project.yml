@@ -16,6 +16,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Sources/ScheduleApp
+      - path: Sources/Shared
     settings:
       INFOPLIST_KEY_CFBundleDisplayName: ScheduleApp
     info:
@@ -38,3 +39,5 @@ schemes:
 groups:
   Sources/ScheduleApp:
     path: Sources/ScheduleApp
+  Sources/Shared:
+    path: Sources/Shared
