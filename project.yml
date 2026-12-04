@@ -6,7 +6,6 @@ options:
   indentationWidth: 2
   createIntermediateGroups: true
   defaultDeploymentTarget: "17.0"
-  settingGroups: {}
 
 packages: {}
 
@@ -17,41 +16,10 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Sources/ScheduleApp
-    dependencies:
-      - target: ScheduleWidget
-        embed: true
     settings:
       INFOPLIST_KEY_CFBundleDisplayName: ScheduleApp
-      INFOPLIST_KEY_NSAppTransportSecurity:
-        NSAllowsArbitraryLoads: true
     info:
       path: Sources/ScheduleApp/Info.plist
-    entitlements:
-      com.apple.security.application-groups:
-        - group.schoolschedule.app
-
-  ScheduleWidget:
-    type: extension
-    platform: iOS
-    extensionPointIdentifier: com.apple.widgetkit-extension
-    deploymentTarget: "17.0"
-    sources:
-      - path: Sources/ScheduleWidget
-    dependencies:
-      - target: ScheduleApp
-    settings:
-      INFOPLIST_KEY_CFBundleDisplayName: ScheduleWidget
-      INFOPLIST_KEY_NSExtension:
-        NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        NSExtensionPrincipalClass: ScheduleWidget.ScheduleWidgetBundle
-        NSExtensionSupportedWidgetFamily:
-          - systemSmall
-          - systemMedium
-    info:
-      path: Sources/ScheduleWidget/Info.plist
-    entitlements:
-      com.apple.security.application-groups:
-        - group.schoolschedule.app
 
 configs:
   Debug:
@@ -64,14 +32,9 @@ schemes:
     build:
       targets:
         ScheduleApp: all
-        ScheduleWidget: all
     run:
       config: Debug
 
 groups:
   Sources/ScheduleApp:
     path: Sources/ScheduleApp
-  Sources/ScheduleWidget:
-    path: Sources/ScheduleWidget
-  Sources/Shared:
-    path: Sources/Shared
