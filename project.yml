@@ -24,6 +24,7 @@ targets:
     dependencies:
       - target: ScheduleWidget
         embed: true
+        codeSign: false
 
   ScheduleWidget:
     type: app-extension

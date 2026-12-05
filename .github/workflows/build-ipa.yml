@@ -55,14 +55,14 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             -derivedDataPath build
           
-          xcodebuild build \
-            -scheme ScheduleWidget \
-            -configuration Release \
-            -sdk iphoneos \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            -derivedDataPath build
+          echo "Checking build output..."
+          ls -la build/Build/Products/Release-iphoneos/
+          if [ -d "build/Build/Products/Release-iphoneos/ScheduleWidget.appex" ]; then
+            echo "Widget extension found"
+            ls -la build/Build/Products/Release-iphoneos/ScheduleWidget.appex/
+          else
+            echo "WARNING: Widget extension not found!"
+          fi
 
       - name: Sign with ldid (entitlements)
         run: |
@@ -86,6 +86,15 @@ jobs:
             mkdir -p "Payload/ScheduleApp.app/PlugIns"
             cp -r "$WIDGET_APPEX" "Payload/ScheduleApp.app/PlugIns/"
             ldid -SSources/ScheduleWidget/ScheduleWidget.entitlements "Payload/ScheduleApp.app/PlugIns/ScheduleWidget.appex/ScheduleWidget"
+            echo "Widget embedded successfully"
+          else
+            echo "ERROR: Widget extension not found at $WIDGET_APPEX"
+          fi
+          
+          echo "Checking final IPA structure..."
+          ls -la Payload/ScheduleApp.app/
+          if [ -d "Payload/ScheduleApp.app/PlugIns" ]; then
+            ls -la Payload/ScheduleApp.app/PlugIns/
           fi
           
           zip -r ScheduleApp.ipa Payload
