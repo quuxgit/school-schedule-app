@@ -20,6 +20,26 @@ targets:
       INFOPLIST_KEY_CFBundleDisplayName: ScheduleApp
     info:
       path: Sources/ScheduleApp/Info.plist
+    dependencies:
+      - target: ScheduleWidget
+        embed: true
+
+  ScheduleWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources/ScheduleWidget
+      - path: Sources/ScheduleApp/AppGroup.swift
+      - path: Sources/ScheduleApp/Event.swift
+      - path: Sources/ScheduleApp/EventStore.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.scheduleapp.ScheduleWidget
+      INFOPLIST_KEY_CFBundleDisplayName: Schedule
+      INFOPLIST_KEY_NSExtension:
+        NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    info:
+      path: Sources/ScheduleWidget/Info.plist
 
 configs:
   Debug:
@@ -32,9 +52,19 @@ schemes:
     build:
       targets:
         ScheduleApp: all
+        ScheduleWidget: all
+    run:
+      config: Debug
+
+  ScheduleWidget:
+    build:
+      targets:
+        ScheduleWidget: all
     run:
       config: Debug
 
 groups:
   Sources/ScheduleApp:
     path: Sources/ScheduleApp
+  Sources/ScheduleWidget:
+    path: Sources/ScheduleWidget

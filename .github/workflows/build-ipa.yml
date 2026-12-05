@@ -3,7 +3,6 @@ name: Build IPA
 on:
   push:
     branches: [main]
-    tags: [v*]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +13,27 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get next version
+        id: version
+        run: |
+          git fetch --tags
+          LATEST_TAG=$(git tag -l "v*" | sort -V | tail -n1)
+          if [ -z "$LATEST_TAG" ]; then
+            NEW_VERSION="v1.0.0"
+          else
+            VERSION=${LATEST_TAG#v}
+            IFS='.' read -ra PARTS <<< "$VERSION"
+            MAJOR=${PARTS[0]}
+            MINOR=${PARTS[1]}
+            PATCH=${PARTS[2]}
+            PATCH=$((PATCH + 1))
+            NEW_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
+          fi
+          echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "New version: $NEW_VERSION"
 
       - name: Install XcodeGen and ldid
         run: |
@@ -34,30 +54,46 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             -derivedDataPath build
+          
+          xcodebuild build \
+            -scheme ScheduleWidget \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build
 
       - name: Sign with ldid (entitlements)
         run: |
           ldid -SSources/ScheduleApp/ScheduleApp.entitlements build/Build/Products/Release-iphoneos/ScheduleApp.app/ScheduleApp
-          if [ -d "build/Build/Products/Release-iphoneos/ScheduleWidget.appex" ]; then
-            ldid -Ssources/ScheduleWidget/ScheduleWidget.entitlements build/Build/Products/Release-iphoneos/ScheduleWidget.appex/ScheduleWidget
+          
+          if [ -f "build/Build/Products/Release-iphoneos/ScheduleWidget.appex/ScheduleWidget" ]; then
+            ldid -SSources/ScheduleWidget/ScheduleWidget.entitlements build/Build/Products/Release-iphoneos/ScheduleWidget.appex/ScheduleWidget
           fi
 
       - name: Package IPA manually
         run: |
           APP_PATH="build/Build/Products/Release-iphoneos/ScheduleApp.app"
+          WIDGET_APPEX="build/Build/Products/Release-iphoneos/ScheduleWidget.appex"
+          
           rm -rf Payload
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
-          # Embed widget extension if xcodebuild didn't do it automatically
-          WIDGET_APPEX="build/Build/Products/Release-iphoneos/ScheduleWidget.appex"
+          
           if [ -d "$WIDGET_APPEX" ]; then
-            mkdir -p Payload/ScheduleApp.app/PlugIns
-            cp -r "$WIDGET_APPEX" Payload/ScheduleApp.app/PlugIns/
+            echo "Embedding widget extension..."
+            mkdir -p "Payload/ScheduleApp.app/PlugIns"
+            cp -r "$WIDGET_APPEX" "Payload/ScheduleApp.app/PlugIns/"
+            ldid -SSources/ScheduleWidget/ScheduleWidget.entitlements "Payload/ScheduleApp.app/PlugIns/ScheduleWidget.appex/ScheduleWidget"
           fi
+          
           zip -r ScheduleApp.ipa Payload
 
-      - name: Upload IPA to Release
+      - name: Create Release
         uses: softprops/action-gh-release@v1
-        if: startsWith(github.ref, 'refs/tags/')
         with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: Release ${{ steps.version.outputs.version }}
           files: ScheduleApp.ipa
+          generate_release_notes: true
