@@ -37,9 +37,7 @@ targets:
       - path: Sources/ScheduleApp/EventStore.swift
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.scheduleapp.ScheduleApp.ScheduleWidget
-      INFOPLIST_KEY_CFBundleDisplayName: Schedule
-      INFOPLIST_KEY_NSExtension:
-        NSExtensionPointIdentifier: com.apple.widgetkit-extension
+      INFOPLIST_KEY_CFBundleDisplayName: Расписание
     info:
       path: Sources/ScheduleWidget/Info.plist
 

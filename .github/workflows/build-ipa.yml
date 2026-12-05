@@ -72,7 +72,7 @@ jobs:
             echo "Signing widget extension..."
             ldid -SSources/ScheduleWidget/ScheduleWidget.entitlements build/Build/Products/Release-iphoneos/ScheduleWidget.appex/ScheduleWidget
             echo "Widget Info.plist:"
-            cat build/Build/Products/Release-iphoneos/ScheduleWidget.appex/Info.plist
+            plutil -p build/Build/Products/Release-iphoneos/ScheduleWidget.appex/Info.plist
           fi
 
       - name: Package IPA manually
