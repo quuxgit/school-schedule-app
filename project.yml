@@ -17,6 +17,7 @@ targets:
     sources:
       - path: Sources/ScheduleApp
     settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.scheduleapp.ScheduleApp
       INFOPLIST_KEY_CFBundleDisplayName: ScheduleApp
     info:
       path: Sources/ScheduleApp/Info.plist
@@ -34,7 +35,7 @@ targets:
       - path: Sources/ScheduleApp/Event.swift
       - path: Sources/ScheduleApp/EventStore.swift
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.scheduleapp.ScheduleWidget
+      PRODUCT_BUNDLE_IDENTIFIER: com.scheduleapp.ScheduleApp.ScheduleWidget
       INFOPLIST_KEY_CFBundleDisplayName: Schedule
       INFOPLIST_KEY_NSExtension:
         NSExtensionPointIdentifier: com.apple.widgetkit-extension
